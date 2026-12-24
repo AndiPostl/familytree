@@ -106,9 +106,11 @@ Four values are needed. Two come from Google, two you make up yourself:
    - *Audience*: choose **External**. Do not choose *Personal*: it only lets your own account sign in and cannot be changed later.
    - *Contact Information*: your e-mail address.
    - *Finish*: accept the policy and click **Create**.
-3. Open **Audience** in the left menu. A new app is in the publishing status *Testing*, in which only accounts listed there as test users can sign in. Either
-   - click **Publish app** so that any Google account can reach the sign-in. The app itself still only lets in the administrators and the accounts they add. No verification by Google is needed, because the app only asks for the e-mail address; or
-   - stay in *Testing* and add every account that should sign in under **Test users**.
+3. Open **Audience** in the left menu. A new app is in the publishing status *Testing*: only accounts listed on that page under **Test users** can sign in. Click **Add users** and enter every Google address that should be able to sign in – the administrators and, later, each read-only account (up to 100). For a family this is all that is needed.
+
+   An account that is missing from this list is turned away by Google before it reaches the app, so a read-only account has to be entered in two places: here and in the app under *Einstellungen → Zugriff*.
+
+   **Publish app** removes the list, but Google only enables that button once the *Branding* page has a homepage URL and a privacy policy URL.
 
 **C. Create the OAuth client: client ID and client secret**
 
@@ -141,7 +143,7 @@ Four values are needed. Two come from Google, two you make up yourself:
 3. Run the workflow again: *Actions → Test und Deployment → Run workflow*. It passes the four values on to Cloudflare as encrypted secrets. They are never stored in a file.
 4. Open the address of the app and click the sign-in button. Sign in with one of the administrator accounts.
 
-Administrators can change everything. Under **Einstellungen → Zugriff** they add further Google accounts, which get read-only access. Nobody else can sign in.
+Administrators can change everything. Under **Einstellungen → Zugriff** they add further Google accounts, which get read-only access. Nobody else can sign in. While the Google app is in *Testing*, add each of these accounts as a test user as well (part B, step 3).
 
 Google deletes OAuth clients that have not been used for six months. If sign-in stops working after a long pause, create a new client (part C) and update the two Google secrets.
 
