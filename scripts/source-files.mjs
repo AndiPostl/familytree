@@ -5,7 +5,7 @@ import { existsSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
 const FOLDERS = ['app', 'components', 'lib', 'public', 'mcp'];
-const FILES = ['package.json', 'pnpm-lock.yaml', 'vite.config.ts', 'next.config.ts', 'tsconfig.json', join('.openai', 'hosting.json')];
+const FILES = ['package.json', 'pnpm-lock.yaml', 'vite.config.ts', 'next.config.ts', 'tsconfig.json'];
 const IGNORED = new Set([join('lib', 'version.ts')]);
 
 /** Anzahl, Gesamtgröße und Zeitpunkt der jüngsten Änderung aller Quelldateien. */

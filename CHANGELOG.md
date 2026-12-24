@@ -53,6 +53,7 @@ Versionsschema: `Version (JJJJMMTT-HHMM)` – die Nummer aus `package.json`, der
 
 **Technik**
 
+- Ordner `.openai` und das zugehörige Vite-Plugin entfernt; die Namen der Bindings stehen direkt in `vite.config.ts`
 - React 19.2.9, Vite 8.1.7, SheetJS 0.20.3 (Sicherheitskorrekturen); `Start.cmd`, `Test.cmd` und `Cloud.cmd` prüfen die Node.js-Version
 
 ## 0.1 – 2026-09-03
