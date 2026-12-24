@@ -1,0 +1,37 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "module": "CommonJS",
+    "moduleResolution": "node",
+    "esModuleInterop": true,
+    "strict": true,
+    "skipLibCheck": true,
+    "types": ["node", "@cloudflare/workers-types"],
+    "rootDir": ".",
+    "outDir": ".test-build"
+  },
+  "include": [
+    "lib/age.ts",
+    "lib/types.ts",
+    "lib/version.ts",
+    "lib/marriages.ts",
+    "lib/tree-layout.ts",
+    "lib/excel-import.ts",
+    "lib/export.ts",
+    "lib/gedcom.ts",
+    "lib/zip.ts",
+    "lib/person-format.ts",
+    "lib/client/api.ts",
+    "lib/client/people.ts",
+    "lib/client/marriages.ts",
+    "lib/client/trees.ts",
+    "lib/store/family-store.ts",
+    "lib/server/errors.ts",
+    "lib/server/migrations.ts",
+    "lib/server/seed.ts",
+    "lib/server/services/*.ts",
+    "lib/server/mcp/*.ts",
+    "tests/**/*.ts"
+  ]
+}

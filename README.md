@@ -1,2 +1,139 @@
-# familytree
-Family tree app 
+# Familienchronik – family tree app
+
+A self-hosted family tree and people register: an interactive tree view, a searchable list of people, reports, an archive for scanned certificates, Excel and GEDCOM exchange, full backups, and an API that also works as an MCP server.
+
+It runs on your own PC, or in the cloud on Cloudflare's free tier with Google sign-in. The user interface is in German. The German user manual is in [README.de.md](README.de.md), developer notes are in [ARCHITECTURE.md](ARCHITECTURE.md), and changes are listed in [CHANGELOG.md](CHANGELOG.md).
+
+Built with React 19 and [vinext](https://github.com/cloudflare/vinext) on the Cloudflare Workers runtime, with D1 (SQLite) for data and R2 for uploaded files.
+
+## Install locally
+
+Everything stays on your machine. No account and no sign-in are needed; the app only accepts requests from `localhost`.
+
+### Requirements
+
+- [Node.js](https://nodejs.org) 22.13 or newer
+- Git
+
+### Windows
+
+1. Get the code and install the dependencies. They are pinned with pnpm, so use pnpm rather than `npm install`:
+
+   ```powershell
+   git clone https://github.com/AndiPostl/familytree.git
+   cd familytree
+   npx --yes pnpm@10 install --frozen-lockfile
+   ```
+
+2. Double-click `Start.cmd`.
+
+`Start.cmd` checks the Node.js version, builds the app if the source has changed, copies the current data to `Sicherungen/`, starts the app and opens `http://localhost:3000`. Close its window to stop the app. `Start.cmd dev` starts the development server with live reload instead.
+
+### macOS and Linux
+
+```bash
+git clone https://github.com/AndiPostl/familytree.git
+cd familytree
+npx --yes pnpm@10 install --frozen-lockfile
+npm run build
+npx wrangler dev --config dist/server/wrangler.json --port 3000 --persist-to .wrangler/state
+```
+
+Then open `http://localhost:3000`. For development with live reload, run `npm run dev` instead of the last two commands.
+
+### Your data
+
+- On first start the app creates an invented sample family so the tree is not empty. Replace it with your own data under **Einstellungen → Daten: Export und Import**.
+- The database and all uploaded files live in the folder `.wrangler/state`. It is not part of the repository. Back it up, or download a full backup (ZIP) under **Einstellungen → Komplettsicherung**.
+- `Start.cmd` keeps the last ten copies of that folder in `Sicherungen/`.
+
+## Install in the cloud
+
+The repository contains a GitHub Actions workflow (`.github/workflows/deploy.yml`). On every push to `main` it runs the tests, builds the app and deploys it to Cloudflare Workers. It creates the database and the file storage itself if they do not exist yet.
+
+For a family tree the Cloudflare free tier is normally enough.
+
+### 1. Prepare Cloudflare
+
+1. Create a [Cloudflare](https://dash.cloudflare.com) account.
+2. Enable **R2** once in the dashboard (*R2 → Purchase R2 Plan*). The free tier is sufficient, but Cloudflare asks for a payment method.
+3. Create an API token under *My Profile → API Tokens*: start from the template **Edit Cloudflare Workers** and add the permission **Account → D1 → Edit**. The template covers Workers and R2 but not D1.
+4. Note your **Account ID**. It is shown on the right of the *Workers & Pages* page.
+
+### 2. Add the secrets to GitHub
+
+Fork this repository, or push the code to a repository of your own. Then open *Settings → Secrets and variables → Actions* and add these repository secrets:
+
+| Secret | Value |
+| --- | --- |
+| `CLOUDFLARE_API_TOKEN` | The API token from step 1 |
+| `CLOUDFLARE_ACCOUNT_ID` | Your Cloudflare account ID |
+
+Without these two secrets the workflow only runs the checks and does not deploy.
+
+### 3. Deploy
+
+Push to `main`, or start the workflow by hand under *Actions → Test und Deployment → Run workflow*.
+
+The address of the app is printed at the end of the deploy step. It has the form `https://familienchronik.<your-subdomain>.workers.dev`, where `<your-subdomain>` is the workers.dev subdomain of your Cloudflare account.
+
+At this point the app is deployed but **locked for everyone**: it answers every request with an error until sign-in is configured in the next step. Nobody can reach your data by guessing the address.
+
+### 4. Set up Google sign-in
+
+1. Open the [Google Cloud Console](https://console.cloud.google.com/apis/credentials). Create a project and fill in the consent screen if asked (type *External*).
+2. Create an **OAuth client ID** of type *Web application*.
+3. Add this authorised redirect URI, using the address from step 3:
+
+   ```
+   https://familienchronik.<your-subdomain>.workers.dev/api/auth/callback
+   ```
+
+4. Add four more repository secrets on GitHub:
+
+   | Secret | Value |
+   | --- | --- |
+   | `GOOGLE_CLIENT_ID` | The client ID shown by Google |
+   | `GOOGLE_CLIENT_SECRET` | The client secret shown by Google |
+   | `SESSION_SECRET` | A long random string. It signs the sign-in cookies; changing it signs everyone out |
+   | `ADMIN_EMAILS` | The Google addresses of the administrators, separated by commas |
+
+   A random string for `SESSION_SECRET` can be generated with `openssl rand -base64 32`, or in PowerShell:
+
+   ```powershell
+   [Convert]::ToBase64String((1..32 | ForEach-Object { Get-Random -Maximum 256 }))
+   ```
+
+5. Run the workflow again. It passes the four values on to Cloudflare as encrypted secrets. They are never stored in a file.
+
+Administrators can change everything. Under **Einstellungen → Zugriff** they add further Google accounts, which get read-only access. Nobody else can sign in.
+
+### 5. Move your data to the cloud
+
+The cloud database starts empty and is separate from the local one. To copy your data:
+
+1. Locally: **Einstellungen → Komplettsicherung → Herunterladen**.
+2. In the deployed app: **Einstellungen → Komplettsicherung → Wiederherstellen …** and choose the ZIP file.
+
+### Custom domain
+
+If your domain is managed in the same Cloudflare account, uncomment the `routes` line in `deploy/wrangler.jsonc` and enter your host name. Cloudflare issues the certificate. Remember to add the new address as a redirect URI at Google as well.
+
+### Deploying from your PC instead
+
+On Windows, `Cloud.cmd` offers a menu for the same steps without GitHub: sign in to Cloudflare, create the database and file storage, build and deploy, and store the sign-in secrets.
+
+## Development
+
+```bash
+npm test          # unit tests
+npm run lint      # oxlint
+npx tsc --noEmit  # type check
+npm run build     # production build into dist/
+```
+
+On Windows, `Test.cmd` runs the tests with a double-click.
+
+## License
+
+Apache License 2.0, see [LICENSE](LICENSE).

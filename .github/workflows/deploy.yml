@@ -1,0 +1,94 @@
+name: Test und Deployment
+
+# Bei jedem Push auf main: prüfen, bauen, veröffentlichen. Pull Requests werden nur geprüft –
+# so kann nichts ungetestet live gehen.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+# Nie zwei Deployments gleichzeitig; ein laufendes wird zu Ende geführt.
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  pruefen:
+    name: Tests, Lint, Typen
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test
+      - run: pnpm run lint
+      - run: pnpm exec tsc --noEmit
+      - run: pnpm run build
+
+  veroeffentlichen:
+    name: Auf Cloudflare veröffentlichen
+    needs: pruefen
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    env:
+      # Unter Settings → Secrets and variables → Actions hinterlegen (siehe README).
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - name: Zugangsdaten prüfen
+        id: zugang
+        run: |
+          if [ -n "$CLOUDFLARE_API_TOKEN" ] && [ -n "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "bereit=ja" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::Nicht veröffentlicht: Die Secrets CLOUDFLARE_API_TOKEN und CLOUDFLARE_ACCOUNT_ID fehlen (Settings → Secrets and variables → Actions)."
+          fi
+      - uses: actions/checkout@v4
+        if: steps.zugang.outputs.bereit == 'ja'
+      - uses: pnpm/action-setup@v4
+        if: steps.zugang.outputs.bereit == 'ja'
+      - uses: actions/setup-node@v4
+        if: steps.zugang.outputs.bereit == 'ja'
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+        if: steps.zugang.outputs.bereit == 'ja'
+      - run: pnpm run build
+        if: steps.zugang.outputs.bereit == 'ja'
+      # Legt Datenbank (D1) und Dateispeicher (R2) an, falls es sie noch nicht gibt, und trägt
+      # die ID der Datenbank für diesen Durchgang in deploy/wrangler.jsonc ein.
+      - name: Datenbank und Dateispeicher sicherstellen
+        if: steps.zugang.outputs.bereit == 'ja'
+        run: node scripts/cloud-resources.mjs
+      # Die Schema-Migrationen laufen beim ersten Aufruf der App von selbst (`ensureSchema`).
+      - name: Veröffentlichen
+        if: steps.zugang.outputs.bereit == 'ja'
+        run: pnpm exec wrangler deploy --config deploy/wrangler.jsonc
+      # Administratoren und Anmeldung mit Google: Was davon als Secret im Repository liegt, wird
+      # bei Cloudflare hinterlegt. Fehlt etwas, bleibt der Stand bei Cloudflare, wie er ist.
+      - name: Administratoren und Anmeldung hinterlegen
+        if: steps.zugang.outputs.bereit == 'ja'
+        env:
+          ADMIN_EMAILS: ${{ secrets.ADMIN_EMAILS }}
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+          SESSION_SECRET: ${{ secrets.SESSION_SECRET }}
+        run: |
+          for name in ADMIN_EMAILS GOOGLE_CLIENT_ID GOOGLE_CLIENT_SECRET SESSION_SECRET; do
+            value="${!name}"
+            if [ -n "$value" ]; then
+              printf '%s' "$value" | pnpm exec wrangler secret put "$name" --config deploy/wrangler.jsonc
+            else
+              echo "::notice::$name ist im Repository nicht hinterlegt – übersprungen."
+            fi
+          done
