@@ -147,7 +147,7 @@ Die App läuft auf der Cloudflare-Workers-Laufzeit; für eine Familienchronik bl
 
 **Adresse:** Ohne eigene Domain ist die App unter `https://familienchronik.<konto>.workers.dev` erreichbar – `familienchronik` ist der Name aus `deploy/wrangler.jsonc`, `<konto>` die workers.dev-Subdomain des Cloudflare-Kontos (im Dashboard unter *Workers & Pages* rechts zu sehen und dort einmalig wählbar). Die genaue Adresse steht am Ende jedes Deployments in der Ausgabe.
 
-**1. Datenbank und Dateispeicher** legt das Deployment selbst an, falls es sie noch nicht gibt (`scripts/cloud-resources.mjs` – im GitHub-Workflow bei jedem Durchgang, lokal mit `Cloud.cmd`, Punkt 2). Einzige Voraussetzung: **R2 muss im Cloudflare-Konto einmalig aktiviert sein** (Dashboard → R2; die kostenlose Stufe genügt, Cloudflare verlangt dafür aber eine hinterlegte Zahlungsart). Die Tabellen legt die App beim ersten Aufruf selbst an.
+**1. Datenbank und Dateispeicher** legt das Deployment selbst an, falls es sie noch nicht gibt (`scripts/cloud-resources.mjs` – im GitHub-Workflow bei jedem Durchgang, lokal mit `Cloud.cmd`, Punkt 2). Einzige Voraussetzung: **R2 muss im Cloudflare-Konto einmalig aktiviert sein** (im Dashboard links *Storage & databases → R2 → Overview* und den Bestellvorgang abschließen; im kostenlosen Kontingent fällt nichts an, Cloudflare verlangt dafür aber eine hinterlegte Zahlungsart). Die Tabellen legt die App beim ersten Aufruf selbst an.
 
 **2. Anmeldung mit Google einrichten** – am einfachsten mit `Cloud.cmd`, Punkt 4, nachdem die App einmal veröffentlicht ist (ihre Adresse wird gebraucht):
 

@@ -63,7 +63,7 @@ if (config.includes(PLACEHOLDER)) {
 // --- Dateispeicher -----------------------------------------------------------
 const buckets = wrangler('r2', 'bucket', 'list');
 if (!buckets.ok) {
-  fail('Der Dateispeicher (R2) konnte nicht abgefragt werden. R2 muss im Cloudflare-Konto einmalig aktiviert sein: Dashboard - R2 - "Purchase R2 Plan" (die kostenlose Stufe genuegt).', buckets.all);
+  fail('Der Dateispeicher (R2) konnte nicht abgefragt werden. R2 muss im Cloudflare-Konto einmalig aktiviert sein: im Dashboard links "Storage & databases" - "R2" - "Overview" und den Bestellvorgang abschliessen (im kostenlosen Kontingent faellt nichts an).', buckets.all);
 }
 const escaped = bucket.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 if (new RegExp(`^name:\\s+${escaped}\\s*$`, 'm').test(buckets.out)) {
