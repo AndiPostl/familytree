@@ -175,7 +175,7 @@ Solange die drei Geheimnisse fehlen, antwortet die veröffentlichte App mit „k
 *Alternative:* Statt Google lässt sich Cloudflare Access davorschalten (Zero Trust → Access → Self-hosted). Dann `ACCESS_TEAM_DOMAIN` und `ACCESS_AUD` in `deploy/wrangler.jsonc` setzen; wer nicht in `ADMIN_EMAILS` steht, ist Betrachter. Access hat Vorrang vor Google.
 
 **3. GitHub** – Repository anlegen, unter *Settings → Secrets and variables → Actions* hinterlegen:
-- `CLOUDFLARE_API_TOKEN` – im Cloudflare-Dashboard unter *My Profile → API Tokens* mit der Vorlage „Edit Cloudflare Workers“ anlegen und die Berechtigung **Account → D1 → Edit** ergänzen (die Vorlage enthält Workers und R2, aber nicht D1)
+- `CLOUDFLARE_API_TOKEN` – im Cloudflare-Dashboard oben rechts auf das Profilsymbol, dann *Settings → User settings → API credentials → API tokens → Create token* (direkt: <https://dash.cloudflare.com/profile/api-tokens>); dort mit der Vorlage „Edit Cloudflare Workers“ anlegen und die Berechtigung **Account → D1 → Edit** ergänzen (die Vorlage enthält Workers und R2, aber nicht D1)
 - `CLOUDFLARE_ACCOUNT_ID` – die Konto-ID, im Dashboard unter *Workers & Pages* rechts
 - `ADMIN_EMAILS`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `SESSION_SECRET` für die Anmeldung (siehe Schritt 2)
 

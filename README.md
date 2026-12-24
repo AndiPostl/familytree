@@ -57,7 +57,7 @@ For a family tree the Cloudflare free tier is normally enough.
 
 1. Create a [Cloudflare](https://dash.cloudflare.com) account.
 2. Enable **R2** once: in the dashboard's left sidebar open *Storage & databases → R2 → Overview* and complete the checkout to add the R2 subscription. Usage within the free allowance costs nothing, but Cloudflare asks for a payment method.
-3. Create an API token under *My Profile → API Tokens*: start from the template **Edit Cloudflare Workers** and add the permission **Account → D1 → Edit**. The template covers Workers and R2 but not D1.
+3. Create an API token: select your profile icon in the top-right corner of the dashboard, then *Settings → User settings → API credentials → API tokens → Create token* (direct link: <https://dash.cloudflare.com/profile/api-tokens>). Start from the template **Edit Cloudflare Workers** and add the permission **Account → D1 → Edit**. The template covers Workers and R2 but not D1.
 4. Note your **Account ID**. It is shown on the right of the *Workers & Pages* page.
 
 ### 2. Add the secrets to GitHub
