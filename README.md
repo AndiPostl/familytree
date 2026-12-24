@@ -81,32 +81,69 @@ At this point the app is deployed but **locked for everyone**: it answers every 
 
 ### 4. Set up Google sign-in
 
-1. Open the [Google Cloud Console](https://console.cloud.google.com/apis/credentials). Create a project and fill in the consent screen if asked (type *External*).
-2. Create an **OAuth client ID** of type *Web application*.
-3. Add this authorised redirect URI, using the address from step 3:
+Do this after the first deployment: you need the address of the app from step 3.
+
+Four values are needed. Two come from Google, two you make up yourself:
+
+| Secret | Where it comes from |
+| --- | --- |
+| `GOOGLE_CLIENT_ID` | Shown by Google when you create the OAuth client (part C) |
+| `GOOGLE_CLIENT_SECRET` | Shown by Google at the same moment, **only once** (part C) |
+| `SESSION_SECRET` | A random string you generate yourself (part D) |
+| `ADMIN_EMAILS` | You type it: the Google addresses of the administrators, separated by commas (part D) |
+
+**A. Create a Google Cloud project**
+
+1. Open <https://console.cloud.google.com> and sign in with a Google account. Any account works; it does not have to be an administrator of the app.
+2. Click the project selector in the top bar, then **New project**. Enter a name such as `Familienchronik` and click **Create**.
+3. Make sure the new project is selected in the top bar.
+
+**B. Register the app with Google (once per project)**
+
+1. Open the Google Auth Platform: <https://console.cloud.google.com/auth/overview>. You also find it through the menu (☰) under *APIs & Services → OAuth consent screen*.
+2. Click **Get started** and fill in the four short steps:
+   - *App Information*: an app name such as `Familienchronik` (people see it on the Google sign-in page) and your address as user support email.
+   - *Audience*: choose **External**. Do not choose *Personal*: it only lets your own account sign in and cannot be changed later.
+   - *Contact Information*: your e-mail address.
+   - *Finish*: accept the policy and click **Create**.
+3. Open **Audience** in the left menu. A new app is in the publishing status *Testing*, in which only accounts listed there as test users can sign in. Either
+   - click **Publish app** so that any Google account can reach the sign-in. The app itself still only lets in the administrators and the accounts they add. No verification by Google is needed, because the app only asks for the e-mail address; or
+   - stay in *Testing* and add every account that should sign in under **Test users**.
+
+**C. Create the OAuth client: client ID and client secret**
+
+1. Open **Clients** in the left menu (<https://console.cloud.google.com/auth/clients>) and click **Create client**.
+2. *Application type*: **Web application**. Give it any name.
+3. Under **Authorized redirect URIs** click **Add URI** and enter the address of your app followed by `/api/auth/callback`:
 
    ```
    https://familienchronik.<your-subdomain>.workers.dev/api/auth/callback
    ```
 
-4. Add four more repository secrets on GitHub:
+   It must match exactly: `https`, no slash at the end. Leave *Authorized JavaScript origins* empty.
+4. Click **Create**. Google now shows the **Client ID** (it ends in `.apps.googleusercontent.com`) and the **Client secret**. Copy both right away: the secret is not shown again later. If you lose it, open the client and add a new secret.
 
-   | Secret | Value |
-   | --- | --- |
-   | `GOOGLE_CLIENT_ID` | The client ID shown by Google |
-   | `GOOGLE_CLIENT_SECRET` | The client secret shown by Google |
-   | `SESSION_SECRET` | A long random string. It signs the sign-in cookies; changing it signs everyone out |
-   | `ADMIN_EMAILS` | The Google addresses of the administrators, separated by commas |
+**D. The two values you make up yourself**
 
-   A random string for `SESSION_SECRET` can be generated with `openssl rand -base64 32`, or in PowerShell:
+- `SESSION_SECRET`: a long random string that signs the sign-in cookies. Generate one with Node.js, which is installed already:
 
-   ```powershell
-   [Convert]::ToBase64String((1..32 | ForEach-Object { Get-Random -Maximum 256 }))
-   ```
+  ```bash
+  node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"
+  ```
 
-5. Run the workflow again. It passes the four values on to Cloudflare as encrypted secrets. They are never stored in a file.
+  Changing it later signs everyone out.
+- `ADMIN_EMAILS`: the Google addresses of the people who may change data, separated by commas and without spaces, for example `anna@gmail.com,ben@gmail.com`.
+
+**E. Store the four values on GitHub and deploy**
+
+1. In your repository open *Settings → Secrets and variables → Actions*.
+2. For each of the four names click **New repository secret**, enter the name exactly as written in the table above, paste the value and click **Add secret**.
+3. Run the workflow again: *Actions → Test und Deployment → Run workflow*. It passes the four values on to Cloudflare as encrypted secrets. They are never stored in a file.
+4. Open the address of the app and click the sign-in button. Sign in with one of the administrator accounts.
 
 Administrators can change everything. Under **Einstellungen → Zugriff** they add further Google accounts, which get read-only access. Nobody else can sign in.
+
+Google deletes OAuth clients that have not been used for six months. If sign-in stops working after a long pause, create a new client (part C) and update the two Google secrets.
 
 ### 5. Move your data to the cloud
 

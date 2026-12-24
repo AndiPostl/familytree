@@ -168,7 +168,7 @@ wrangler secret put SESSION_SECRET --config deploy/wrangler.jsonc
 
 3. Die Administratoren als viertes Geheimnis `ADMIN_EMAILS` hinterlegen (Google-Adressen, kommagetrennt) – `Cloud.cmd`, Punkt 4, fragt danach; von Hand: `wrangler secret put ADMIN_EMAILS --config deploy/wrangler.jsonc`. Die Adressen stehen in keiner Datei und damit auch nicht im Repository. Alle weiteren Konten schalten die Administratoren in der App frei.
 
-Wer über GitHub veröffentlicht, braucht dafür kein lokales `wrangler login`: Die Werte als Repository-Secrets `ADMIN_EMAILS`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` und `SESSION_SECRET` anlegen – der Workflow hinterlegt sie bei jedem Deployment bei Cloudflare. Ein Sitzungsschlüssel entsteht in PowerShell mit `[Convert]::ToBase64String((1..32 | ForEach-Object { Get-Random -Maximum 256 }))`.
+Wer über GitHub veröffentlicht, braucht dafür kein lokales `wrangler login`: Die Werte als Repository-Secrets `ADMIN_EMAILS`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` und `SESSION_SECRET` anlegen – der Workflow hinterlegt sie bei jedem Deployment bei Cloudflare. Ein Sitzungsschlüssel entsteht mit `node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"`. Die Schritte in der Google Cloud Console sind Klick für Klick in der [englischen Anleitung](README.md#4-set-up-google-sign-in) beschrieben.
 
 Solange die drei Geheimnisse fehlen, antwortet die veröffentlichte App mit „keine Anmeldung eingerichtet“ und zeigt **niemandem** Daten. Ein neuer `SESSION_SECRET` meldet alle ab.
 
