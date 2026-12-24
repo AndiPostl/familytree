@@ -73,7 +73,16 @@ jobs:
       # Die Schema-Migrationen laufen beim ersten Aufruf der App von selbst (`ensureSchema`).
       - name: Veröffentlichen
         if: steps.zugang.outputs.bereit == 'ja'
-        run: pnpm exec wrangler deploy --config deploy/wrangler.jsonc
+        shell: bash
+        run: |
+          pnpm exec wrangler deploy --config deploy/wrangler.jsonc | tee "$RUNNER_TEMP/deploy.log"
+          # Die Adresse der App steht in der Ausgabe hinter „Deployed …“; sie kommt in die
+          # Zusammenfassung des Laufs, damit niemand sie im Protokoll suchen muss.
+          adresse=$(sed -n '/Deployed/,$p' "$RUNNER_TEMP/deploy.log" | grep -oE 'https://[A-Za-z0-9.-]+' | head -n 1 || true)
+          if [ -n "$adresse" ]; then
+            echo "::notice title=Adresse der App::$adresse"
+            echo "### Veröffentlicht: <$adresse>" >> "$GITHUB_STEP_SUMMARY"
+          fi
       # Administratoren und Anmeldung mit Google: Was davon als Secret im Repository liegt, wird
       # bei Cloudflare hinterlegt. Fehlt etwas, bleibt der Stand bei Cloudflare, wie er ist.
       - name: Administratoren und Anmeldung hinterlegen

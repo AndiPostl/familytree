@@ -75,7 +75,7 @@ Without these two secrets the workflow only runs the checks and does not deploy.
 
 Push to `main`, or start the workflow by hand under *Actions → Test und Deployment → Run workflow*.
 
-The address of the app is printed at the end of the deploy step. It has the form `https://familienchronik.<your-subdomain>.workers.dev`, where `<your-subdomain>` is the workers.dev subdomain of your Cloudflare account.
+The address of the app is shown on the page of the workflow run, under *Annotations* and in the summary. It has the form `https://familienchronik.<your-subdomain>.workers.dev`, where `<your-subdomain>` is the workers.dev subdomain of your Cloudflare account.
 
 At this point the app is deployed but **locked for everyone**: it answers every request with an error until sign-in is configured in the next step. Nobody can reach your data by guessing the address.
 
